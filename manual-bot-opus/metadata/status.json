@@ -1,8 +1,10 @@
 [
   {
-    "id": 0,
-    "name": "Nome do video",
-    "description": "Descricao do video",
-    "status": ""
+    "id": "01cb1510-50e8-468b-996d-b7a7384adeca",
+    "status": "TODO"
+  },
+  {
+    "id": "4c69d1a1-ece1-44f8-bb78-3ce94cb198b7",
+    "status": "TODO"
   }
 ]
