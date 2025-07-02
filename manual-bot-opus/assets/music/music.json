@@ -1,0 +1,26 @@
+[
+  {
+    "name": "Mortals Funk Remix",
+    "moods": ["energetic"]
+  },
+  {
+    "name": "Montagem Toma",
+    "moods": ["energetic", "dramatic", "inspirational"]
+  },
+  {
+    "name": "Magnetic",
+    "moods": ["sentimental", "floating", "elegant"]
+  },
+  {
+    "name": "Time",
+    "moods": ["calm", "floating", "elegant"]
+  },
+  {
+    "name": "X2",
+    "moods": ["epic", "energetic"]
+  },
+  {
+    "name": "Echo",
+    "moods": ["epic", "hopeful", "inspirational"]
+  }
+]

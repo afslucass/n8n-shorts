@@ -8,8 +8,8 @@ from audio import runAudio
 def runApp(source):
     print(f"{source['id']} com status {source['status']}")
     metadata = runMetadata(source)
-    runEnrich(source, metadata)
-    runAudio()
+    video = runEnrich(source, metadata)
+    runAudio(source, metadata, video)
 
 with open(STATUS_FILE_URL, "r", encoding="utf-8") as arquivo:
     dados = json.load(arquivo)
