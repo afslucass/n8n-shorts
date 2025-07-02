@@ -1,2 +1,6 @@
 manual-bot-opus/input
 manual-bot-opus/output
+
+**/temp
+__pycache__
+env.py

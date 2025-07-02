@@ -1,5 +1,17 @@
-# 1 - get video metadata (transcription, generate name, generate description) and update status. Get key words.
-# 2 - enrich video, search for images on web bases on previous key words, download theses images and include theses images in video.
-# 3 - generate audio (music)
+import json
 
-# update status.json to DONE
+from consts import STATUS_FILE_URL
+from metadata import runMetadata
+from enrich import runEnrich
+from audio import runAudio
+
+def runApp(source):
+    print(f"{source['id']} com status {source['status']}")
+    metadata = runMetadata(source)
+    runEnrich(source, metadata)
+    runAudio()
+
+with open(STATUS_FILE_URL, "r", encoding="utf-8") as arquivo:
+    dados = json.load(arquivo)
+for source in dados:
+    runApp(source)

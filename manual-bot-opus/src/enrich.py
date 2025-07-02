@@ -1,0 +1,61 @@
+from moviepy import VideoFileClip, ImageClip, CompositeVideoClip
+from consts import INPUT_FOLDER_URL, FREEPIK_URL
+from googlesearch import search
+from env import FREEPIK_API_KEY
+from io import BytesIO
+from PIL import Image
+import numpy as np
+import requests
+import json
+
+# Search for only one image, without any validation, we need luck to get a good image
+def searchForImages(word):
+    term = f"people {word['keyword']} (context: {word['context']})"
+    querystring = { "order": "relevance", "page": "1", "limit": "1", "filters[content_type][photo]":"1", "term": term }
+    headers = {"x-freepik-api-key": FREEPIK_API_KEY}
+
+    response = requests.request("GET", FREEPIK_URL, headers=headers, params=querystring)
+    json_response = json.loads(response.text)
+    
+    images = []
+    for data in json_response['data']:
+        images.append({
+            "id": data["id"],
+            "title": data["title"],
+            "filename": data["filename"],
+            "size": data["image"]["source"]["size"],
+            "url": data["image"]["source"]["url"],
+        })
+
+    return images
+
+def addImagesInVideo(video, images, when_show_image_in_segs, source):
+    clips = []
+
+    for image in images:
+        response = requests.get(image['url'])
+        image_downloaded = Image.open(BytesIO(response.content))
+        image_composition = (ImageClip(np.array(image_downloaded))
+            .with_duration(3)
+            .with_start(when_show_image_in_segs)
+            .with_position("center"))
+        clips.append(image_composition)
+
+    video_with_image_added = CompositeVideoClip([video] + clips)
+    return video_with_image_added
+
+def tempo_para_segundos(tempo_str):
+    minutos, segundos = map(int, tempo_str.split(":"))
+    return minutos * 60 + segundos
+
+def runEnrich(source, metadata):
+    video = VideoFileClip(f"{INPUT_FOLDER_URL}/{source['id']}.mp4")
+    keywords = metadata['keywords']
+
+    for index, word in enumerate(keywords):
+        when_show_image = metadata['keywords'][index]['timeline']
+        when_show_image_in_segs = tempo_para_segundos(when_show_image)
+        images = searchForImages(word)
+        video = addImagesInVideo(video, images, when_show_image, source)
+
+    return video
