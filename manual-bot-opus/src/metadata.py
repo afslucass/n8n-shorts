@@ -14,7 +14,7 @@ client = genai.Client(api_key=GEMINI_API_KEY)
 #   "keywords": [
 #     {
 #       "keyword": "<keyword here>",
-#       "timeline": "<when the keyword appears in audio>"
+#       "timeline": "<when the keyword appears in audio in format MM:SS>"
 #     }
 #   ],
 #   "mood": ["<mood of audio here>"]
