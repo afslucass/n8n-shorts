@@ -21,6 +21,9 @@ def update_status_file(video_id):
 def runFinish(source, video_with_audio):
     video_id = source['id']
 
+    # moviepy nao esta preparado para processar com gpu
+    # isso faz com q o codigo abaixo demore muito para rodar
+    # se quiser melhorar isso, vai ter q mudar para outra lib, ffmpeg
     video_with_audio.write_videofile(f"{OUTPUT_FOLDER_URL}/{video_id}.mp4")
 
     remove_temp_file(video_id)
