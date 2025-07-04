@@ -32,13 +32,21 @@ def searchForImages(word):
 def addImagesInVideo(video, images, when_show_image_in_segs, source):
     clips = []
 
+    IMAGE_HEIGHT = video.h/1.5
+    IMAGE_POSITION = ("center", 50)
+    IMAGE_RESIZE_VELOCITY = 300
+    IMAGE_ROTATE_VELOCITY = -5
+
     for image in images:
         response = requests.get(image['url'])
         image_downloaded = Image.open(BytesIO(response.content))
         image_composition = (ImageClip(np.array(image_downloaded))
             .with_duration(3)
             .with_start(when_show_image_in_segs)
-            .with_position("center"))
+            .resized(height=lambda t: IMAGE_HEIGHT + IMAGE_RESIZE_VELOCITY * t)
+            .with_position(IMAGE_POSITION)
+            .rotated(lambda t: t * IMAGE_ROTATE_VELOCITY, resample='bilinear'))
+
         clips.append(image_composition)
 
     video_with_image_added = CompositeVideoClip([video] + clips)
