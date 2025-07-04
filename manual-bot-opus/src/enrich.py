@@ -34,8 +34,8 @@ def addImagesInVideo(video, images, when_show_image_in_segs, source):
 
     IMAGE_HEIGHT = video.h/1.5
     IMAGE_POSITION = ("center", 50)
-    IMAGE_RESIZE_VELOCITY = 300
-    IMAGE_ROTATE_VELOCITY = -5
+    IMAGE_RESIZE_VELOCITY = 150
+    IMAGE_ROTATE_VELOCITY = -2.5
 
     for image in images:
         response = requests.get(image['url'])
