@@ -64,6 +64,6 @@ def runEnrich(source, metadata):
         when_show_image = metadata['keywords'][index]['timeline']
         when_show_image_in_segs = tempo_para_segundos(when_show_image)
         images = searchForImages(word)
-        video = addImagesInVideo(video, images, when_show_image, source)
+        video = addImagesInVideo(video, images, when_show_image_in_segs, source)
 
     return video
