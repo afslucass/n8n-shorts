@@ -9,6 +9,8 @@ from finish import runFinish
 def runApp(source):
     print(f"{source['id']} com status {source['status']}")
     metadata = runMetadata(source)
+    if metadata == False:
+        return
     video = runEnrich(source, metadata)
     video_with_audio = runAudio(source, metadata, video)
     runFinish(source, video_with_audio)

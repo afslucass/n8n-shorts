@@ -27,7 +27,11 @@ def getMetadataUsingIA(audio_url):
     return response.text
 
 def runMetadata(source):
-    video = VideoFileClip(f"{INPUT_FOLDER_URL}/{source['id']}.mp4")
+    try:
+        video = VideoFileClip(f"{INPUT_FOLDER_URL}/{source['id']}.mp4")
+    except Exception:
+        return False
+
     audio_url = f"./temp/{source['id']}.mp3"
     video.audio.write_audiofile(audio_url)
     
