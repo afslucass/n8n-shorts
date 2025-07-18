@@ -26,7 +26,7 @@ def getMetadataUsingIA(audio_url):
     )
     return response.text
 
-def runMetadata(source, statusData):
+def runMetadata(source):
     video = VideoFileClip(f"{INPUT_FOLDER_URL}/{source['id']}.mp4")
     audio_url = f"./temp/{source['id']}.mp3"
     video.audio.write_audiofile(audio_url)
@@ -34,12 +34,14 @@ def runMetadata(source, statusData):
     metadata_serialized = getMetadataUsingIA(audio_url)[8:-3]
     metadata_json = json.loads(metadata_serialized)
 
-    for video in statusData:
-        if video["id"] == source['id']:
-            video["title"] = metadata_json["title"]
-            video["description"] = metadata_json["description"]
+    with open(STATUS_FILE_URL, "r", encoding="utf-8") as arquivo:
+        dados = json.load(arquivo)
+    for item in dados:
+        if item["id"] == source['id']:
+            item["title"] = metadata_json["title"]
+            item["description"] = metadata_json["description"]
 
     with open(STATUS_FILE_URL, "w", encoding="utf-8") as arquivo:
-        json.dump(statusData, arquivo, indent=2, ensure_ascii=False)
+        json.dump(dados, arquivo, indent=2, ensure_ascii=False)
 
     return metadata_json
