@@ -1,0 +1,382 @@
+{
+  "name": "Automacao videos YT",
+  "nodes": [
+    {
+      "parameters": {
+        "command": "dir /b \"C:\\Users\\afslu\\Documents\\n8n-tests\\manual-bot-opus\\input\"\n"
+      },
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        -224,
+        80
+      ],
+      "id": "67b3174a-7546-46f0-864b-fe62b52fe991",
+      "name": "Ler pasta /input"
+    },
+    {
+      "parameters": {
+        "jsCode": "const lines = $input.first().json.stdout.split('\\n').filter(Boolean);\nreturn lines.map(name => ({ json: { fileName: name.split('.')[0] } }));\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -16,
+        80
+      ],
+      "id": "aacf26b1-b7f1-4aec-a1d5-e772d54dbcb6",
+      "name": "Obter items da pasta /input"
+    },
+    {
+      "parameters": {
+        "fileSelector": "C:/Users/afslu/Documents/n8n-tests/manual-bot-opus/metadata/status.json",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        192,
+        80
+      ],
+      "id": "df29c86c-afca-4799-8b4c-e10475148b87",
+      "name": "Ler arquivo status.json",
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "operation": "fromJson",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        400,
+        80
+      ],
+      "id": "280adf03-e1f9-4d80-bec8-789a5cbbad78",
+      "name": "Transforma status.json em JSON"
+    },
+    {
+      "parameters": {
+        "jsCode": "const status = $('Transforma status.json em JSON').first().json.data\nconst inputFiles = $('Obter items da pasta /input').all()\n\nconst newFiles = []\n\nfunction generateUUID() {\n  let dt = new Date().getTime();\n  const uuid = 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {\n    const r = (dt + Math.random() * 16) % 16 | 0;\n    dt = Math.floor(dt / 16);\n    return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16);\n  });\n  return uuid;\n}\n\ninputFiles.forEach(item => {\n  if(status.filter(statusItem => statusItem.id === item.json.fileName).length === 0) {\n    newFiles.push({\n      fileName: item.json.fileName,\n      uuid: generateUUID()\n    })\n  }\n})\n\nreturn {\n  json: {\n    data: newFiles\n  }\n}\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        624,
+        80
+      ],
+      "id": "f6305f20-5add-4655-890c-5934c31d10c0",
+      "name": "Obtem os videos novos",
+      "alwaysOutputData": true,
+      "executeOnce": false
+    },
+    {
+      "parameters": {
+        "jsCode": "let statusData = $('Transforma status.json em JSON').first().json.data;\nconst newFiles = $('Obtem os videos novos').all()[0].json.data;\n\n// Garante que 'data' existe e é um array\nif (!Array.isArray(statusData)) {\n  statusData = [];\n}\n\nnewFiles.forEach(item => {\n  statusData.push({\n    id: item.uuid,\n    status: \"TODO\"\n  });\n})\n\n// Converte o JSON final para string\nconst jsonString = JSON.stringify(statusData, null, 2);\n\n// Cria o buffer\nconst buffer = Buffer.from(jsonString, 'utf-8');\n\n// Retorna como binário\nreturn [\n  {\n    binary: {\n      data: {\n        data: buffer.toString('base64'),\n        mimeType: 'application/json',\n        fileName: 'status.json',\n      }\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1488,
+        -16
+      ],
+      "id": "8a5b4a01-6e3f-47df-aa0e-1e234e49c154",
+      "name": "Atualiza o status.json",
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "C:/Users/afslu/Documents/n8n-tests/manual-bot-opus/metadata/status.json",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        1712,
+        16
+      ],
+      "id": "1de3608c-b06c-4cbd-8e00-d126b9c7e39d",
+      "name": "Escreve no arquivo status.json"
+    },
+    {
+      "parameters": {
+        "command": "cd C:\\Users\\afslu\\Documents\\n8n-tests\\manual-bot-opus\\src & python .\\main.py"
+      },
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        1952,
+        288
+      ],
+      "id": "ae1fa85c-a6b3-4dda-a0a4-db67c0f983ae",
+      "name": "Inicia o bot",
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "executeOnce": false,
+        "command": "=rename \"C:\\Users\\afslu\\Documents\\n8n-tests\\manual-bot-opus\\input\\\\{{ $json.fileName }}.mp4\" \"{{ $json.uuid }}.mp4\""
+      },
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        1248,
+        -48
+      ],
+      "id": "82e1f424-6476-4ffc-a912-a0f7a5005177",
+      "name": "Rename to UUID"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "08e2fe4e-9ae7-4765-a7eb-f80be37a8e8f",
+              "leftValue": "={{ $json.data.length }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        832,
+        80
+      ],
+      "id": "8d1877b9-3edc-4989-9b99-1222fd6defb2",
+      "name": "Existe novos arquivos em /input?"
+    },
+    {
+      "parameters": {
+        "path": "start-automacao-videos-yt",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -448,
+        80
+      ],
+      "id": "677db11b-ab7a-4ba8-8c69-3ea38c93918d",
+      "name": "Webhook",
+      "webhookId": "597ed4c5-59cb-4459-af45-688744616641"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -448,
+        -64
+      ],
+      "id": "18609d5b-3eec-4065-9d25-ddec460be0d6",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "data",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        1040,
+        -16
+      ],
+      "id": "2d6f4a19-cca1-48eb-99d2-5f9855188ac8",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "command": "cd C:\\Users\\afslu\\Documents\\n8n-tests\\yt-upload & python .\\main.py"
+      },
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        2144,
+        288
+      ],
+      "id": "b4c1a465-78f5-477e-98ec-c7283adefb93",
+      "name": "Inicia o bot1",
+      "retryOnFail": true
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Ler pasta /input": {
+      "main": [
+        [
+          {
+            "node": "Obter items da pasta /input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Obter items da pasta /input": {
+      "main": [
+        [
+          {
+            "node": "Ler arquivo status.json",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler arquivo status.json": {
+      "main": [
+        [
+          {
+            "node": "Transforma status.json em JSON",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transforma status.json em JSON": {
+      "main": [
+        [
+          {
+            "node": "Obtem os videos novos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Obtem os videos novos": {
+      "main": [
+        [
+          {
+            "node": "Existe novos arquivos em /input?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Atualiza o status.json": {
+      "main": [
+        [
+          {
+            "node": "Escreve no arquivo status.json",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Escreve no arquivo status.json": {
+      "main": [
+        [
+          {
+            "node": "Inicia o bot",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Existe novos arquivos em /input?": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Inicia o bot",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rename to UUID": {
+      "main": [
+        [
+          {
+            "node": "Atualiza o status.json",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Ler pasta /input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Ler pasta /input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Rename to UUID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Inicia o bot": {
+      "main": [
+        [
+          {
+            "node": "Inicia o bot1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "047d8bf3-0f92-47e6-b53a-998bcf2c356a",
+  "meta": {
+    "instanceId": "74c35ba3bedc9329d7b70a46ff9127954b99888e59873c9ac8721abe6ad9d692"
+  },
+  "id": "sLhl8tmvh0TJfmr3",
+  "tags": []
+}

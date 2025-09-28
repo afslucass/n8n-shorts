@@ -5,6 +5,12 @@ import json
 from consts import INPUT_FOLDER_URL, GET_SOURCE_METADATA, STATUS_FILE_URL
 from env import GEMINI_API_KEY
 
+import sys
+import os
+
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../../infra/db/src")))
+import actions
+
 client = genai.Client(api_key=GEMINI_API_KEY)
 
 # {
@@ -26,26 +32,36 @@ def getMetadataUsingIA(audio_url):
     )
     return response.text
 
-def runMetadata(source):
+def runMetadata(source, cursor, conn):
+    id = source[0]
     try:
-        video = VideoFileClip(f"{INPUT_FOLDER_URL}/{source['id']}.mp4")
+        video = VideoFileClip(f"{INPUT_FOLDER_URL}/{id}.mp4")
     except Exception:
+        print('Erro - erro ao acessar arquivo input')
         return False
 
-    audio_url = f"./temp/{source['id']}.mp3"
+    audio_url = f"./temp/{id}.mp3"
     video.audio.write_audiofile(audio_url)
     
     metadata_serialized = getMetadataUsingIA(audio_url)[8:-3]
     metadata_json = json.loads(metadata_serialized)
 
-    with open(STATUS_FILE_URL, "r", encoding="utf-8") as arquivo:
-        dados = json.load(arquivo)
-    for item in dados:
-        if item["id"] == source['id']:
-            item["title"] = metadata_json["title"]
-            item["description"] = metadata_json["description"]
+    new_video = {
+        'status': None,
+        'title': metadata_json["title"],
+        'description': metadata_json["description"],
+        'uploaded_at': None,
+    }
+    actions.updateVideoById(cursor, conn, id, new_video)
 
-    with open(STATUS_FILE_URL, "w", encoding="utf-8") as arquivo:
-        json.dump(dados, arquivo, indent=2, ensure_ascii=False)
+    # with open(STATUS_FILE_URL, "r", encoding="utf-8") as arquivo:
+    #     dados = json.load(arquivo)
+    # for item in dados:
+    #     if item["id"] == source['id']:
+    #         item["title"] = metadata_json["title"]
+    #         item["description"] = metadata_json["description"]
+
+    # with open(STATUS_FILE_URL, "w", encoding="utf-8") as arquivo:
+    #     json.dump(dados, arquivo, indent=2, ensure_ascii=False)
 
     return metadata_json

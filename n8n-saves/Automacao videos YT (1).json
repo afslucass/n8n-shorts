@@ -1,0 +1,115 @@
+{
+  "name": "Automacao videos YT",
+  "nodes": [
+    {
+      "parameters": {
+        "command": "cd C:\\Users\\afslu\\Documents\\n8n-tests\\manual-bot-opus\\src & python .\\main.py"
+      },
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        -192,
+        80
+      ],
+      "id": "ae1fa85c-a6b3-4dda-a0a4-db67c0f983ae",
+      "name": "Inicia o bot",
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "path": "start-automacao-videos-yt",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -448,
+        80
+      ],
+      "id": "677db11b-ab7a-4ba8-8c69-3ea38c93918d",
+      "name": "Webhook",
+      "webhookId": "597ed4c5-59cb-4459-af45-688744616641"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -448,
+        -64
+      ],
+      "id": "18609d5b-3eec-4065-9d25-ddec460be0d6",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "command": "cd C:\\Users\\afslu\\Documents\\n8n-tests\\yt-upload & python .\\main.py"
+      },
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        80,
+        -64
+      ],
+      "id": "b4c1a465-78f5-477e-98ec-c7283adefb93",
+      "name": "upload-yt",
+      "retryOnFail": true
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "upload-yt",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Inicia o bot",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "upload-yt",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Inicia o bot",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Inicia o bot": {
+      "main": [
+        [
+          {
+            "node": "upload-yt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "d2074965-6373-4fdb-b477-8c01b1f1a294",
+  "meta": {
+    "instanceId": "74c35ba3bedc9329d7b70a46ff9127954b99888e59873c9ac8721abe6ad9d692"
+  },
+  "id": "sLhl8tmvh0TJfmr3",
+  "tags": []
+}

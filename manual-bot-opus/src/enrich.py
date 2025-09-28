@@ -85,7 +85,8 @@ def tempo_para_segundos(tempo_str):
     return minutos * 60 + segundos
 
 def runEnrich(source, metadata):
-    video = VideoFileClip(f"{INPUT_FOLDER_URL}/{source['id']}.mp4")
+    id = source[0]
+    video = VideoFileClip(f"{INPUT_FOLDER_URL}/{id}.mp4")
     keywords = metadata['keywords']
     description = metadata['description']
 
